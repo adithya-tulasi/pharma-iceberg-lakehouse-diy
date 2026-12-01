@@ -1,0 +1,27 @@
+# Local Docker Data & Logs
+minio_data/
+postgres_data/
+airflow/logs/
+airflow/plugins/
+spark/work/
+spark/logs/
+
+# Jupyter & Python
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
