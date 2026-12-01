@@ -6,24 +6,13 @@ A 100% local, zero-cost open-table Data Lakehouse implementing **GxP/ALCOA+ sche
 
 ## Architecture Overview
 
-```text
-+-------------------+      +-----------------------+      +-----------------------------------+
-
-|  Vendor Rx Drop   | ---> |   Bronze Layer (S3)   | ---> |   Silver Iceberg v2 Table         |
-|  (JSON / Parquet) |      |   - Raw Immutable     |      |   - Partition: days(claim_date),  |
-+-------------------+      |   - Schema Drift      |      |     bucket(8, patient_token)      |
-
-                           |     Quarantine        |      |   - MoR Deletes + Bloom Filter    |
-                           +-----------------------+      +-----------------------------------+
-                                                                           |
-                                                                           v
-+-------------------+      +-----------------------+      +-----------------------------------+
-
-|  Apache Airflow   | ---> |   Token Vault (S3)    | ---> |   Nightly Iceberg Maintenance     |
-|  - S3KeySensor    |      |   - Pseudonymization  |      |   - Z-Order Compaction            |
-|    (reschedule)   |      |   - Crypto-Shredding  |      |   - Position Delete Rewrite       |
-|  - {{ ds }} runs  |      |     for GDPR Erasure  |      |   - Snapshot Expiration           |
-+-------------------+      +-----------------------+      +-----------------------------------+
+```mermaid
+flowchart LR
+    A[Vendor Rx Drop<br/>JSON / Parquet] --> B[Bronze Layer S3<br/>Raw Immutable +<br/>Schema Drift Quarantine]
+    B --> C[Silver Iceberg v2<br/>Hidden Partitioning +<br/>MoR Deletes + Bloom Filter]
+    D[Apache Airflow<br/>S3KeySensor reschedule +<br/>Idempotent ds runs] --> E[Token Vault S3<br/>Pseudonymization +<br/>GDPR Crypto-Shredding]
+    E --> F[Nightly Maintenance<br/>Z-Order Compaction +<br/>Snapshot Expiration]
+    C --> F
 ```
 
 ### Local Docker Stack vs. Cloud Equivalents
